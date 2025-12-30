@@ -1,0 +1,2171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>SEVER APP</title>
+  <style>
+    :root{
+      --bg:#07080d;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.09);
+      --line: rgba(255,255,255,.10);
+      --text:#f5f7ff;
+      --muted: rgba(245,247,255,.65);
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --radius: 18px;
+
+      --g1: #8a2be2;   /* violet */
+      --g2: #00d4ff;   /* cyan */
+      --accent: #00d4ff;
+      --accentText: #071018;
+      --grad: linear-gradient(135deg, var(--g1), var(--g2));
+      --glow: 0 0 22px rgba(0,212,255,.25), 0 0 22px rgba(138,43,226,.25);
+      --danger:#ff4d6d;
+      --ok:#31e981;
+      --warn:#ffd166;
+
+      --phoneBg: rgba(0,0,0,.20);
+      --phoneBorder: rgba(255,255,255,.08);
+      --headerBg: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      --headerBorder: var(--panel);
+      --tabbarBg: rgba(10,12,20,.78);
+
+      --pfA: rgba(0,212,255,.18);
+      --pfB: rgba(138,43,226,.18);
+      --pfBase: rgba(10,12,20,.84);
+      --pfBorder: rgba(255,255,255,.14);
+
+      --safeTop: env(safe-area-inset-top, 0px);
+      --safeBottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *{ box-sizing: border-box; }
+    html,body{ height:100%; }
+
+    html,body{ width:100%; overflow:hidden; overscroll-behavior:none; }
+    body{ touch-action: pan-y; }
+    .content{ overflow-x:hidden; }body{
+      margin:0;
+      font-family: ui-sans-serif, -apple-system, system-ui, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(138,43,226,.22), transparent 55%),
+                  radial-gradient(900px 600px at 80% 10%, rgba(0,212,255,.18), transparent 55%),
+                  radial-gradient(900px 600px at 40% 85%, rgba(0,212,255,.10), transparent 55%),
+                  radial-gradient(1000px 700px at 70% 90%, rgba(138,43,226,.12), transparent 55%),
+                  var(--bg);
+      overflow:hidden;
+    }
+
+    /* subtle star dust + noise */
+    body:before, body:after{
+      content:"";
+      position:fixed; inset:0;
+      pointer-events:none;
+    }
+    body:before{
+      background:
+        radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,.14), transparent 60%),
+        radial-gradient(1px 1px at 70% 20%, rgba(255,255,255,.12), transparent 60%),
+        radial-gradient(2px 2px at 85% 55%, rgba(255,255,255,.10), transparent 60%),
+        radial-gradient(1px 1px at 35% 70%, rgba(255,255,255,.10), transparent 60%),
+        radial-gradient(2px 2px at 50% 40%, rgba(255,255,255,.08), transparent 60%);
+      opacity:.9;
+      filter: blur(.2px);
+    }
+    body:after{
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+      opacity:.35;
+      mix-blend-mode: overlay;
+    }
+
+    /* App shell */
+    .app{
+      width:100vw;
+      height:100dvh;
+      display:flex;
+      justify-content:center;
+      align-items:stretch;
+      padding: calc(0px + var(--safeTop)) 0 calc(0px + var(--safeBottom)) 0;
+      overflow:hidden;
+    }
+    .phone{
+      width:min(420px, 100vw);
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      background: var(--phoneBg);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+      backdrop-filter: none;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: calc(14px + var(--safeTop)) 16px 10px 16px;
+      border-bottom: 1px solid var(--headerBorder);
+      background: var(--headerBg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+    .brand{
+      display:flex; gap:10px; align-items:center;
+    }
+    .logo{
+      width:34px; height:34px; border-radius:12px;
+      background: var(--panel2);
+      border:1px solid var(--line);
+      box-shadow: 0 10px 26px rgba(0,0,0,.35);
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden;
+      user-select:none;
+    }
+    .logo img{
+      width:72%;
+      height:72%;
+      object-fit:contain;
+      filter: drop-shadow(0 0 10px rgba(0,212,255,.18));
+      animation: logoFade .6s ease;
+    }
+    @keyframes logoFade{
+      from{ opacity:0; transform: scale(.92); }
+      to{ opacity:1; transform: scale(1); }
+    }
+    .brand h1{
+      margin:0;
+      font-size: 16px;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+    }
+    .status{
+      display:flex; align-items:center; gap:8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Bonus balance chip */
+    .bonusChip{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color: rgba(245,247,255,.90);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing:.02em;
+      user-select:none;
+      box-shadow: 0 10px 26px rgba(0,0,0,.28);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .bonusChip .bIco{
+      filter: drop-shadow(0 0 10px rgba(0,212,255,.22));
+    }
+    .icoDiamond{display:inline-flex; width:16px; height:16px; align-items:center; justify-content:center;}
+    .icoDiamond svg{width:16px; height:16px;}
+    .bonusChip .bVal{
+      font-weight: 950;
+    }
+    .bonusChip .bLbl{
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .bonusChip .bonusInfoBtn{
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border: 1px solid rgba(255,255,255,.35);
+      background: rgba(255,255,255,.04);
+      color: rgba(245,247,255,.85);
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .bonusChip .bonusInfoBtn:hover{ background: rgba(255,255,255,.08); }
+    .bonusChip .bonusInfoBtn:active{ transform: translateY(1px); }
+
+    .headerRight{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .iconBtn{
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .08s ease, border-color .18s ease, background .18s ease;
+      backdrop-filter: blur(10px);
+    }
+    .iconBtn:active{ transform: scale(.99); }
+    .iconBtn svg{ width:18px; height:18px; display:block; }
+
+    .dot{
+      width:8px; height:8px; border-radius:999px; background: var(--ok);
+      box-shadow: 0 0 10px rgba(49,233,129,.55);
+    }
+
+    /* Content */
+    .content{
+      flex:1;
+      overflow:auto;
+      padding: 14px 14px 64px 14px; /* space for tabbar */
+      scrollbar-width: none;
+    }
+    .content::-webkit-scrollbar{ display:none; }
+
+    .screen{ display:none; animation: fadeUp .22s ease-out; }
+    .screen.active{ display:block; }
+
+    @keyframes fadeUp{
+      from{ opacity:0; transform: translateY(8px); }
+      to{ opacity:1; transform: translateY(0); }
+    }
+
+    /* Shared UI */
+    .card{
+      background: var(--panel2);
+      border: 1px solid var(--pfBorder, var(--line));
+      border-radius: var(--radius);
+      box-shadow: 0 10px 35px rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+    }
+    .card.pad{ padding: 14px; }
+    .row{ display:flex; gap:10px; align-items:center; }
+    .col{ display:flex; flex-direction:column; gap:10px; }
+    .space{ height:12px; }
+    .muted{ color: var(--muted); }
+    .small{ font-size: 12px; }
+    .title{
+      font-size: 18px;
+      margin:0 0 4px 0;
+      letter-spacing:.02em;
+    }
+    .subtitle{ margin:0; color:var(--muted); font-size: 13px; }
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      user-select:none;
+      max-width:100%;
+    }
+    .pill strong{ color: var(--text); font-weight: 600; }
+    .tag{
+      display:inline-flex;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.08);
+      color: var(--muted);
+      font-size: 12px;
+      white-space:nowrap;
+    }
+
+    .btn{
+      appearance:none;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 12px;
+      font-weight: 650;
+      letter-spacing:.02em;
+      cursor:pointer;
+      transition: transform .08s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+      user-select:none;
+    }
+    .btn:active{ transform: scale(.98); }
+    .btn.primary{
+      background: var(--accent);
+      border-color: rgba(255,255,255,.18);
+      color: var(--accentText);
+      box-shadow: 0 10px 24px rgba(0,212,255,.18);
+    }
+    .btn.primary:hover{ filter: brightness(1.03); }
+    .btn.ghost{
+      background: rgba(255,255,255,.02);
+    }
+    .btn.danger{
+      background: rgba(255,77,109,.12);
+      border-color: rgba(255,77,109,.25);
+      color: #ffd6df;
+    }
+    .btn.ok{
+      background: rgba(49,233,129,.12);
+      border-color: rgba(49,233,129,.25);
+      color: #caffea;
+    }
+    .btn.icon{
+      width:44px;
+      display:grid;
+      place-items:center;
+      padding: 10px 0;
+    }
+
+    .input, select{
+      width:100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      padding: 12px 12px;
+      outline:none;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .input:focus, select:focus{
+      border-color: rgba(0,212,255,.35);
+      box-shadow: 0 0 0 3px rgba(0,212,255,.12);
+    }
+    label{ font-size: 12px; color: var(--muted); display:block; margin: 4px 0 6px; }
+
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    .grid3{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; }
+
+
+    /* Tickets: horizontal scroller (so all options are visible) */
+    .ticketScroller{
+      display:flex;
+      gap:10px;
+      overflow-x:auto;
+      overflow-y:hidden;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .ticketScroller::-webkit-scrollbar{ display:none; }
+    .ticketScroller .ticketCard{
+      flex: 0 0 auto;
+      min-width: 230px;
+      scroll-snap-align: start;
+    }
+    @media (max-width: 360px){
+      .ticketScroller .ticketCard{ min-width: 210px; }
+    }
+
+    /* Tab bar */
+    .tabbar{
+      position:absolute;
+      left:0; right:0;
+      bottom:0;
+      padding: 0 12px calc(10px + var(--safeBottom)) 12px;
+      background: transparent;
+      border-top: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      z-index: 40;
+      pointer-events:auto;
+    }
+    .tabs{
+      display:flex;
+      gap:0;
+      background: rgba(10,12,20,.82);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 999px;
+      padding: 3px;
+      height: 52px;
+      align-items:center;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 16px 50px rgba(0,0,0,.55);
+    }
+    .tab{
+      flex:1;
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:0;
+      padding: 12px 8px;
+      border-radius: 999px;
+      color: rgba(245,247,255,.70);
+      background: transparent;
+      border: none;
+      cursor:pointer;
+      transition: color .18s ease, transform .08s ease, opacity .18s ease;
+      user-select:none;
+      font-weight: 750;
+      font-size: 12px;
+      letter-spacing:.02em;
+      line-height: 1;
+      min-width: 0;
+    }
+    .ico{ display:none !important; }
+    .tab:active{ transform: scale(.99); }
+    .tab::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      bottom: 5px;
+      width: 20px;
+      height: 3px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: rgba(0,212,255,.0);
+      box-shadow: 0 0 0 rgba(0,212,255,0);
+      opacity:0;
+      transition: opacity .18s ease, box-shadow .18s ease, background .18s ease, width .18s ease;
+    }
+    .tab.active{
+      color: var(--text);
+    }
+    .tab.active::after{
+      opacity:1;
+      width: 26px;
+      background: rgba(0,212,255,.90);
+      box-shadow: 0 0 14px rgba(0,212,255,.35), 0 0 18px rgba(138,43,226,.22);
+    }
+
+    .hero:after{
+      content:"";
+      position:absolute;
+      inset:-40% -20%;
+      background: conic-gradient(from 180deg, rgba(0,212,255,.10), rgba(138,43,226,.10), rgba(0,212,255,.10));
+      filter: blur(22px);
+      opacity:.55;
+      animation: slowspin 10s linear infinite;
+    }
+    @keyframes slowspin { from{ transform: rotate(0deg);} to{ transform: rotate(360deg);} }
+    .hero > *{ position:relative; z-index:1; }
+    .hero h2{ margin:0; font-size: 18px; letter-spacing:.02em; }
+    .hero .meta{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .hero .actions{ display:flex; gap:10px; margin-top: 12px; }
+
+    .ticketCard{
+      padding: 12px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      cursor:pointer;
+      transition: transform .08s ease, border-color .18s ease, background .18s ease;
+      user-select:none;
+    }
+    .ticketCard:active{ transform: scale(.99); }
+    .ticketCard.selected{
+      border-color: rgba(0,212,255,.35);
+      background: rgba(0,212,255,.08);
+      box-shadow: 0 0 0 3px rgba(0,212,255,.10);
+    }
+    .ticketTop{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+    .ticketName{ font-weight: 800; letter-spacing:.02em; }
+    .price{ font-weight: 900; }
+    .perks{ margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; }
+    .miniRow{ display:flex; gap:10px; align-items:center; }
+    .qtyWrap{
+      display:flex; gap:8px; align-items:center;
+      padding: 10px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .qty{
+      width: 40px;
+      text-align:center;
+      font-weight: 900;
+      letter-spacing:.02em;
+    }
+
+    .accordion .accItem{
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      border-radius: 16px;
+      overflow:hidden;
+    }
+    .accHead{
+      display:flex; justify-content:space-between; align-items:center;
+      padding: 12px 12px;
+      cursor:pointer;
+      user-select:none;
+      color: var(--text);
+    }
+    .accBody{
+      padding: 0 12px 12px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      display:none;
+    }
+    .accItem.open .accBody{ display:block; }
+    .chev{ opacity:.7; transition: transform .18s ease; }
+    .accItem.open .chev{ transform: rotate(180deg); }
+
+    /* Match */
+    .step{
+      display:none;
+    }
+    .step.active{ display:block; }
+
+    .profileDeck{
+      position:relative;
+      height: 440px;
+    }
+    .profileCard{
+      position:absolute;
+      inset: 0;
+      padding: 14px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.10);
+      background:
+        radial-gradient(800px 260px at 20% 0%, var(--pfA), transparent 55%),
+        radial-gradient(800px 260px at 80% 0%, var(--pfB), transparent 55%),
+        var(--pfBase);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+      transform: translateY(0);
+      transition: transform .20s ease, opacity .20s ease;
+    }
+    .profileCard.hidden{
+      opacity:0;
+      transform: translateY(10px) scale(.98);
+      pointer-events:none;
+    }
+
+
+    /* Match: card tones (avoid see-through + add variety) */
+    .profileCard.tone-blue{
+      --pfA: rgba(0,212,255,.26);
+      --pfB: rgba(60,120,255,.14);
+      --pfBorder: rgba(0,212,255,.28);
+    }
+    .profileCard.tone-violet{
+      --pfA: rgba(138,43,226,.28);
+      --pfB: rgba(0,212,255,.12);
+      --pfBorder: rgba(138,43,226,.28);
+    }
+    .profileCard.tone-gray{
+      --pfA: rgba(255,255,255,.12);
+      --pfB: rgba(150,160,185,.12);
+      --pfBorder: rgba(255,255,255,.18);
+    }
+    .pfTop{
+      display:flex; justify-content:space-between; gap:10px; align-items:flex-start;
+    }
+    .avatar{
+      width:64px; height:64px; border-radius: 18px;
+      background: var(--grad);
+      box-shadow: var(--glow);
+      display:grid; place-items:center;
+      color:#071018;
+      font-weight: 900;
+      letter-spacing:.02em;
+      user-select:none;
+      flex:0 0 auto;
+    }
+    .pfName{
+      font-size: 18px;
+      font-weight: 900;
+      margin:0;
+    }
+    .pfMeta{ margin:4px 0 0 0; color: var(--muted); font-size: 13px; }
+    .pfBio{
+      margin: 10px 0 0 0;
+      color: rgba(245,247,255,.86);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .pfTags{
+      display:flex; flex-wrap:wrap; gap:6px;
+      margin-top: 10px;
+    }
+    .pfFooter{
+      position:absolute;
+      left:14px; right:14px; bottom:14px;
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .actionsRow{
+      display:flex; gap:10px; justify-content:space-between;
+    }
+    .actionsRow .btn{ flex:1; }
+    .safety{
+      display:flex; gap:8px; align-items:center;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-size: 12px;
+      user-select:none;
+    }
+
+    /* Chat demo */
+    .chatBox{
+      height: 360px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      padding: 12px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .bubble{
+      max-width: 80%;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: rgba(245,247,255,.92);
+      font-size: 13px;
+      line-height:1.35;
+    }
+    .bubble.me{
+      margin-left:auto;
+      background: rgba(0,212,255,.10);
+      border-color: rgba(0,212,255,.20);
+    }
+    .chatInputRow{
+      display:flex; gap:10px; align-items:center;
+      margin-top: 10px;
+    }
+
+    /* Modal */
+    .modalOverlay{
+      position:absolute;
+      inset:0;
+      background: rgba(0,0,0,.62);
+      display:none;
+      align-items:flex-end;
+      justify-content:center;
+      padding: 16px 12px calc(16px + var(--safeBottom)) 12px;
+      backdrop-filter: blur(6px);
+      z-index: 50;
+    }
+    .modalOverlay.show{ display:flex; }
+    .modal{
+      width:100%;
+      max-width: 420px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(18,18,26,.82);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modalHead{
+      padding: 12px 14px;
+      display:flex; justify-content:space-between; align-items:center;
+      border-bottom: 1px solid var(--panel);
+      background: rgba(255,255,255,.04);
+    }
+    .modalTitle{ margin:0; font-weight:900; font-size: 14px; letter-spacing:.02em; }
+    .modalBody{ padding: 14px; color: var(--muted); font-size: 13px; line-height:1.4; }
+    .modalActions{ padding: 14px; display:flex; gap:10px; }
+    .modalActions .btn{ flex:1; }
+
+    /* Toast */
+    .toast{
+      position:absolute;
+      left:50%;
+      bottom: 82px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(18,18,26,.86);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px;
+      padding: 10px 12px;
+      color: rgba(245,247,255,.92);
+      font-size: 12px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .20s ease, transform .20s ease;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      z-index: 60;
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast i{
+      width:10px; height:10px; border-radius:999px; background: var(--g2);
+      box-shadow: 0 0 12px rgba(0,212,255,.35);
+      display:inline-block;
+    }
+
+    /* Preloader */
+    .preloader{
+      position:absolute; inset:0;
+      display:grid; place-items:center;
+      z-index: 80;
+      background: radial-gradient(800px 400px at 50% 0%, rgba(0,212,255,.16), transparent 60%),
+                  radial-gradient(800px 400px at 50% 100%, rgba(138,43,226,.16), transparent 60%),
+                  rgba(0,0,0,.78);
+      backdrop-filter: blur(10px);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .preloader.hide{ opacity:0; transform: scale(1.01); pointer-events:none; }
+    .loaderCard{
+      width: min(320px, 92%);
+      padding: 16px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      text-align:center;
+    }
+    .ring{
+      width: 52px; height: 52px;
+      margin: 6px auto 10px auto;
+      border-radius: 999px;
+      border: 3px solid rgba(255,255,255,.14);
+      border-top-color: rgba(0,212,255,.65);
+      border-right-color: rgba(138,43,226,.55);
+      animation: spin .85s linear infinite;
+      box-shadow: var(--glow);
+    }
+    @keyframes spin{ to{ transform: rotate(360deg);} }
+
+    /* Small helper */
+    .divider{
+      height:1px;
+      background: rgba(255,255,255,.08);
+      margin: 10px 0;
+    }
+  
+    /* Motion */
+    @keyframes fadeUp{
+      from{ opacity:0; transform: translateY(10px) scale(.99); }
+      to{ opacity:1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fadeIn{
+      from{ opacity:0; }
+      to{ opacity:1; }
+    }
+    @keyframes pop{
+      from{ transform: scale(.96); opacity:.0; }
+      to{ transform: scale(1); opacity:1; }
+    }
+
+    .screen{
+      will-change: opacity, transform;
+    }
+    .screen.active{
+      animation: fadeUp .22s ease both;
+    }
+    .card, .ticketCard, .profileCard, .panel, .sheet, .modal{
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease, opacity .18s ease;
+    }
+    .ticketCard:hover, .profileCard:hover, .card:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 16px 48px rgba(0,0,0,.35);
+    }
+
+    .btn:hover{
+      transform: translateY(-1px);
+    }
+    .btn:active{
+      transform: translateY(0) scale(.98);
+    }
+    .tab.active{
+      animation: pop .18s ease both;
+    }
+
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="phone" id="phone">
+      <!-- Preloader -->
+      <div class="preloader" id="preloader" aria-hidden="true">
+        <div class="loaderCard">
+          <div class="ring"></div>
+          <div class="row" style="justify-content:center; gap:10px;">
+            <div class="logo" style="width:30px;height:30px;border-radius:12px;"><img src="img/logo.png" alt="SEVER logo"></div>
+            <div style="text-align:left">
+              <div style="font-weight:900;letter-spacing:.18em;text-transform:uppercase;">SEVER APP</div>
+              <div class="muted small">Инициализация приложения…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <div class="header">
+        <div class="brand">
+          <div class="logo"><img src="img/logo.png" alt="SEVER logo"></div>
+          <div>
+            <h1>SEVER</h1>
+            <div class="muted small" id="subtitleLine">Никто не идёт один</div>
+          </div>
+        </div>
+        <div class="headerRight">
+          <div class="bonusChip" id="bonusChip" title="Bonus balance"><span class="bIco icoDiamond" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 3.2H7.6L4.3 8.1 12 20.8 19.7 8.1 16.4 3.2H12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.6 8.1H19.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.8 3.2 12 8.1 16.2 3.2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="bVal" id="bonusBalance">0</span><button class="bonusInfoBtn" type="button" id="bonusInfoBtn" aria-label="About bonuses">i</button></div>
+          <div class="status">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">Онлайн</span>
+          </div>
+</div>
+      </div>
+
+      <!-- Content -->
+      <div class="content" id="content">
+        <!-- Tickets Screen -->
+        <section class="screen active" id="screen-tickets">
+          <div class="hero">
+            <h2>SEVER NIGHT: Cosmic Wave</h2>
+            <p class="subtitle">Премиальный ивент. Минимум хаоса, максимум энергии.</p>
+            <div class="meta">
+              <span class="pill"><strong>📍</strong> <span id="eventCity">Berlin</span></span>
+              <span class="pill"><strong>🗓</strong> <span id="eventDate">Feb 14, 2026</span></span>
+              <span class="pill"><strong>🕒</strong> 23:00 — 05:00</span>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="btnScrollBuy">Купить билет</button>
+            </div>
+          </div>
+
+          <div class="space"></div>
+
+          <div class="card pad" id="buySection">
+            <div class="row" style="justify-content:space-between; align-items:flex-start;">
+              <div>
+                <p class="title">Билеты</p>
+                <p class="subtitle">Выбери формат. Цены — демо.</p>
+              </div>
+              <span class="badge" id="ticketSelectedBadge">Билет не выбран</span>
+            </div>
+
+            <div class="space"></div>
+
+            <div class="ticketScroller" id="ticketGrid" aria-label="Ticket options">
+              <!-- injected -->
+            </div>
+
+            <div class="space"></div>
+            <div class="grid2">
+              <div>
+                <label>Количество</label>
+                <div class="qtyWrap">
+                  <button class="btn icon" id="qtyMinus" aria-label="Decrease">−</button>
+                  <div class="qty" id="qtyVal">1</div>
+                  <button class="btn icon" id="qtyPlus" aria-label="Increase">+</button>
+                </div>
+              </div>
+              <div>
+                <label>Промокод</label>
+                <input class="input" id="promoInput" placeholder="например SEVER10" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="space"></div>
+
+            <div class="card pad" style="background: rgba(255,255,255,.04); border-radius: 18px;">
+              <div class="row" style="justify-content:space-between;">
+                <div class="muted">Сумма</div>
+                <div id="subtotalText" style="font-weight:900;">€0.00</div>
+              </div>
+              <div class="row" style="justify-content:space-between; margin-top:6px;">
+                <div class="muted">Скидка</div>
+                <div id="discountText" style="font-weight:900;">€0.00</div>
+              </div>
+              <div class="divider"></div>
+              <div class="row" style="justify-content:space-between;">
+                <div style="font-weight:900;">Итого</div>
+                <div id="totalText" style="font-weight:900; font-size:18px;">€0.00</div>
+              </div>
+            </div>
+
+            <div class="space"></div>
+
+            <button class="btn primary" id="btnPay">Перейти к оплате (демо)</button>
+            <div class="space"></div>
+            <div class="accordion" id="faq">
+              <div class="accItem open">
+                <div class="accHead">
+                  <div style="font-weight:800;">Правила</div>
+                  <div class="chev">▾</div>
+                </div>
+                <div class="accBody">
+                  Только 18+. Уважай людей. Если что-то не так — сообщи, команда защищает атмосферу.
+                </div>
+              </div>
+              <div class="accItem">
+                <div class="accHead">
+                  <div style="font-weight:800;">Возврат</div>
+                  <div class="chev">▾</div>
+                </div>
+                <div class="accBody">
+                  Это демо: «возвраты» тоже демо 😄 В реальном запуске подключается платёжка и правила.
+                </div>
+              </div>
+              <div class="accItem">
+                <div class="accHead">
+                  <div style="font-weight:800;">Локация</div>
+                  <div class="chev">▾</div>
+                </div>
+                <div class="accBody">
+                  Адрес (заглушка): <strong>SEVER Venue</strong>, Neon District, <span id="eventCity2">Berlin</span>.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Match Screen -->
+        <section class="screen" id="screen-match">
+          <div class="card pad">
+            <div class="row" style="justify-content:space-between; align-items:flex-start;">
+              <div>
+                <p class="title">Найди компанию на вечеринку</p>
+                <p class="subtitle">Не знакомства. Просто компания на этот вечер.</p>
+              </div>
+              <div class="row" style="gap:8px; align-items:center; justify-content:flex-end;">
+                <span class="badge" id="matchStatusBadge">Не настроено</span>
+                <span class="pill" id="bonusPillMatch"><span class="icoDiamond" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 3.2H7.6L4.3 8.1 12 20.8 19.7 8.1 16.4 3.2H12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.6 8.1H19.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.8 3.2 12 8.1 16.2 3.2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span> <span id="bonusBalanceMatch">0</span></span>
+              </div>
+            </div>
+
+            <div class="space"></div>
+
+            <!-- Onboarding -->
+            <div id="onboarding">
+              <div class="step active" id="step1">
+                <div class="grid2">
+                  <div>
+                    <label>Имя</label>
+                    <input class="input" id="meName" placeholder="например Лера" />
+                  </div>
+                  <div>
+                    <label>Возраст</label>
+                    <input class="input" id="meAge" type="number" min="18" max="99" placeholder="18+" />
+                  </div>
+                </div>
+                <div class="space"></div>
+                <label>Город</label>
+                <input class="input" id="meCity" placeholder="например Берлин" />
+                <div class="space"></div>
+                <button class="btn primary" id="toStep2">Продолжить</button>
+              </div>
+
+              <div class="step" id="step2">
+                <label>Цель</label>
+                <select id="meGoal">
+                  <option value="party">Тусоваться / отдых</option>
+                  <option value="together">Пойти вместе</option>
+                  <option value="meet">Познакомиться</option>
+                </select>
+                <div class="space"></div>
+                <label>Коротко о себе</label>
+                <input class="input" id="meBio" placeholder="2–6 слов (например: techno, good vibes)" />
+                <div class="space"></div>
+                <div class="grid2">
+                  <button class="btn ghost" id="back1">Назад</button>
+                  <button class="btn primary" id="toStep3">Продолжить</button>
+                </div>
+              </div>
+
+              <div class="step" id="step3">
+                <label>Аватар (демо)</label>
+                <select id="meAvatar">
+                  <option value="S">Neon S</option>
+                  <option value="★">Star</option>
+                  <option value="⚡">Bolt</option>
+                  <option value="☾">Moon</option>
+                </select>
+                <div class="space"></div>
+                <div class="grid2">
+                  <button class="btn ghost" id="back2">Назад</button>
+                  <button class="btn primary" id="finishOnboarding">Начать подбор</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filters + Deck -->
+            <div id="matchingArea" style="display:none;">
+              <div class="card pad" style="background: rgba(255,255,255,.04);">
+                <div class="row" style="justify-content:space-between;">
+                  <div style="font-weight:900;">Фильтры</div>
+                  <button class="btn ghost" id="resetFilters" style="padding:10px 12px;">Сброс</button>
+                </div>
+                <div class="space"></div>
+                <div class="grid2">
+                  <div>
+                    <label>Город</label>
+                    <input class="input" id="fCity" placeholder="Любой" />
+                  </div>
+                  <div>
+                    <label>Goal</label>
+                    <select id="fGoal">
+                      <option value="any">Любая</option>
+                      <option value="party">Тусоваться / отдых</option>
+                      <option value="together">Пойти вместе</option>
+                      <option value="meet">Познакомиться</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="space"></div>
+                <div class="grid2">
+                  <div>
+                    <label>Мин. возраст</label>
+                    <input class="input" id="fMinAge" type="number" min="18" max="99" value="18" />
+                  </div>
+                  <div>
+                    <label>Макс. возраст</label>
+                    <input class="input" id="fMaxAge" type="number" min="18" max="99" value="35" />
+                  </div>
+                </div>
+                <div class="space"></div>
+                <button class="btn primary" id="applyFilters">Применить фильтры</button>
+              </div>
+
+              <div class="space"></div>
+
+              <div class="profileDeck" id="deck">
+                <!-- injected cards -->
+              </div>
+
+              <div class="space"></div>
+
+              <div class="actionsRow">
+                <button class="btn danger" id="btnDislike">❌</button>
+                <button class="btn ghost" id="btnStar">⭐</button>
+                <button class="btn ok" id="btnLike">❤️</button>
+              </div>
+
+              <div class="space"></div>
+
+              <div class="safety">
+                <span style="font-size:16px;">🛡</span>
+                <span>Совет по безопасности: встречайтесь только в публичных местах. Если что-то не так — сообщите.</span>
+              </div>
+
+              <div class="space"></div>
+
+              <button class="btn ghost" id="editProfile">Редактировать профиль</button>
+            </div>
+
+            <!-- Chat demo -->
+            <div id="chatArea" style="display:none;">
+              <p class="title" style="margin-top:0;">Чат (демо)</p>
+              <p class="subtitle" id="chatWithLine">Chat</p>
+              <div class="chatBox" id="chatBox">
+                <!-- messages -->
+              </div>
+              <div class="chatInputRow">
+                <input class="input" id="chatInput" placeholder="Введите сообщение…" />
+                <button class="btn primary" id="sendMsg" style="padding:12px 14px;">Отправить</button>
+              </div>
+              <div class="space"></div>
+              <div class="grid2">
+                <button class="btn danger" id="chatReport">Пожаловаться</button>
+                <button class="btn ghost" id="chatClose">Назад к подбору</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- About Screen -->
+        <section class="screen" id="screen-about">
+          <div class="card pad">
+            <p class="title">О SEVER</p>
+            <p class="subtitle">Элитные события. Космичная эстетика. Настоящие люди.</p>
+            <div class="space"></div>
+
+            <div class="card pad" style="background: rgba(255,255,255,.04);">
+              <div class="row" style="justify-content:space-between;">
+                <div style="font-weight:900;">Миссия</div>
+                <span class="pill"><strong>✨</strong> No One Goes Alone</span>
+              </div>
+              <div class="space"></div>
+              <div class="muted" style="line-height:1.45;">
+                SEVER is built for people who want energy without the chaos: curated nights, clean visuals, and social tools that make showing up easy.
+              </div>
+            </div>
+
+            <div class="space"></div>
+
+            <div class="card pad" style="background: rgba(255,255,255,.04);">
+              <div style="font-weight:900;">Кодекс поведения</div>
+              <div class="space"></div>
+              <div class="muted" style="line-height:1.45;">
+                Respect boundaries. No harassment. No pressure. Staff decisions are final. If you see something — report it.
+              </div>
+            </div>
+
+            <div class="space"></div>
+
+            <div class="card pad" style="background: rgba(255,255,255,.04);">
+              <div style="font-weight:900;">Предстоящие события</div>
+              <div class="space"></div>
+              <div class="col">
+                <div class="row" style="justify-content:space-between;">
+                  <span class="tag">Feb 14, 2026</span>
+                  <span style="font-weight:900;">Cosmic Wave</span>
+                  <span class="muted">Berlin</span>
+                </div>
+                <div class="row" style="justify-content:space-between;">
+                  <span class="tag">Mar 28, 2026</span>
+                  <span style="font-weight:900;">Neon Harbor</span>
+                  <span class="muted">Warsaw</span>
+                </div>
+                <div class="row" style="justify-content:space-between;">
+                  <span class="tag">Apr 19, 2026</span>
+                  <span style="font-weight:900;">Afterglow</span>
+                  <span class="muted">Prague</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="space"></div>
+
+            <div class="grid2">
+              <button class="btn primary" id="goTicketsFromAbout">Tickets</button>
+              <button class="btn ghost" id="goMatchFromAbout">Match</button>
+            </div>
+
+            <div class="space"></div>
+
+            <div class="card pad" style="background: rgba(255,255,255,.04);">
+              <div class="row" style="justify-content:space-between;">
+                <div style="font-weight:900;">Контакты</div>
+                <span class="tag">@sever_events</span>
+              </div>
+              <div class="space"></div>
+              <div class="muted small">Кнопки — демо (замени на реальные ссылки):</div>
+              <div class="space"></div>
+              <div class="grid2">
+                <button class="btn ghost" id="openIG">Instagram</button>
+                <button class="btn ghost" id="openTG">Telegram</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Market Screen -->
+        <section class="screen" id="screen-market">
+          <div class="card pad">
+            <div class="row" style="justify-content:space-between; align-items:flex-start;">
+              <div>
+                <p class="title">Маркет</p>
+                <p class="subtitle">Трать бонусы на приятные плюшки этой ночи.</p>
+              </div>
+              <span class="pill"><span class="icoDiamond" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 3.2H7.6L4.3 8.1 12 20.8 19.7 8.1 16.4 3.2H12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.6 8.1H19.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.8 3.2 12 8.1 16.2 3.2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span> <span id="bonusBalanceMarket">0</span></span>
+            </div>
+
+            <div class="space"></div>
+
+            <div class="card pad" style="background: rgba(255,255,255,.04);">
+              <div style="font-weight:900; margin-bottom:8px;">Рекомендуем</div>
+              <div class="muted small">Нажми «Купить» — это демо (без реальной оплаты).</div>
+            </div>
+
+            <div class="space"></div>
+
+            <div class="col" id="marketList">
+              <!-- injected -->
+            </div>
+
+            <div class="space"></div>
+
+            <button class="btn ghost" id="marketHowItWorks">Как это работает</button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Tab bar -->
+      <div class="tabbar">
+        <div class="tabs" role="tablist" aria-label="Navigation">
+          <button class="tab active" data-tab="tickets" role="tab" aria-selected="true">
+            <span class="ico"></span><span>Билеты</span>
+          </button>
+          <button class="tab" data-tab="match" role="tab" aria-selected="false">
+            <span class="ico"></span><span>Поиск</span>
+          </button>
+          <button class="tab" data-tab="market" role="tab" aria-selected="false">
+            <span class="ico"></span><span>Маркет</span>
+          </button>
+          <button class="tab" data-tab="about" role="tab" aria-selected="false">
+            <span class="ico"></span><span>О нас</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal -->
+      <div class="modalOverlay" id="modalOverlay" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+          <div class="modalHead">
+            <p class="modalTitle" id="modalTitle">Modal</p>
+            <button class="btn icon" id="modalClose" aria-label="Close">✕</button>
+          </div>
+          <div class="modalBody" id="modalBody">…</div>
+          <div class="modalActions" id="modalActions">
+            <button class="btn ghost" id="modalSecondary">Close</button>
+            <button class="btn primary" id="modalPrimary">OK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite">
+        <i></i><span id="toastText">Saved</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // Optional Telegram WebApp integration (safe fallback)
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) { try { tg.ready(); tg.expand(); } catch(_){} }
+
+  // --- Lock zoom (iOS Safari / Telegram WebView) ---
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive:false });
+  document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive:false });
+  document.addEventListener('gestureend', (e) => e.preventDefault(), { passive:false });
+
+  // Prevent double-tap to zoom
+  let _lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - _lastTouchEnd <= 280) e.preventDefault();
+    _lastTouchEnd = now;
+  }, { passive:false });
+
+  // --- Data ---
+  const TICKETS = [
+    { id:'standard', name:'Standard', price: 19.99, perks:['Entry', 'Main floor'], accent:'cyan' },
+    { id:'vip', name:'VIP', price: 49.99, perks:['Fast lane', 'VIP zone', '1 drink'], accent:'violet' },
+    { id:'backstage', name:'Backstage', price: 99.99, perks:['Backstage', 'Meet crew', '2 drinks'], accent:'mix' },
+  ];
+
+  const PROFILES_SEED = [
+    { id:'p1', name:'Alex', age:21, city:'Berlin', goal:'party', tags:['techno','afterparty','shots'], bio:'Going solo, looking for a crew.' , avatar:'A', willMatch:true },
+    { id:'p2', name:'Mila', age:24, city:'Berlin', goal:'together', tags:['edm','dance','vip'], bio:'Wanna go together, no awkward vibes.' , avatar:'M', willMatch:false },
+    { id:'p3', name:'Noah', age:27, city:'Warsaw', goal:'meet', tags:['house','smiles','photos'], bio:'Visiting the city. Let’s meet at the entrance.' , avatar:'N', willMatch:true },
+    { id:'p4', name:'Sofi', age:20, city:'Prague', goal:'party', tags:['rave','energy','friends'], bio:'If the bass is good — I’m in.' , avatar:'S', willMatch:false },
+    { id:'p5', name:'Kai', age:29, city:'Berlin', goal:'meet', tags:['minimal','calm','talk'], bio:'Chill and classy. Pre-drinks?' , avatar:'K', willMatch:true },
+    { id:'p6', name:'Luna', age:22, city:'Warsaw', goal:'party', tags:['neon','pics','dance'], bio:'Let’s make it a story, not a scroll.' , avatar:'☾', willMatch:false },
+  ];
+
+  const PROMOS = {
+    'SEVER10': { type:'percent', value:10 },
+    'COSMIC5': { type:'fixed', value:5 },
+  };
+
+  const MARKET_ITEMS = [
+    { id:'cocktail', name:'Cocktail at the bar', cost: 50, desc:'Any signature cocktail (demo voucher).' },
+    { id:'shot', name:'2 shots', cost: 30, desc:'Because the night starts faster with friends.' },
+    { id:'cloak', name:'Cloakroom pass', cost: 20, desc:'Skip the queue at the cloakroom (demo).' },
+    { id:'vipUpgrade', name:'VIP upgrade', cost: 180, desc:'Upgrade to VIP perks (demo).' },
+    { id:'ticketDiscount', name:'€10 ticket discount', cost: 120, desc:'Apply next time you buy a ticket (demo).' },
+  ];
+
+  // --- State ---
+  const state = {
+    theme: 'dark',
+    activeTab: 'tickets',
+    ticketId: null,
+    qty: 1,
+    promo: '',
+    me: null,
+    filters: { city:'', goal:'any', minAge:18, maxAge:35 },
+    deck: [],
+    deckIndex: 0,
+    likes: new Set(),
+    stars: new Set(),
+    blocks: new Set(),
+    reports: [],
+    activeChat: null,
+    chatMessages: [],
+    bonus: 120,
+    purchases: [],
+    perkCodes: {},
+    redeemedPerks: []
+  };
+
+  // --- Helpers ---
+  const DIAMOND_SVG = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 3.2H7.6L4.3 8.1 12 20.8 19.7 8.1 16.4 3.2H12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.6 8.1H19.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.8 3.2 12 8.1 16.2 3.2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+  const DIAMOND_HTML = `<span class=\"icoDiamond\" aria-hidden=\"true\">${DIAMOND_SVG}</span>`;
+
+  const $ = (sel, root=document) => root.querySelector(sel);
+  const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+  function moneyEUR(n){
+    return '€' + (Math.round(n*100)/100).toFixed(2);
+  }
+
+  function loadPersist(){
+    try{
+      const b = localStorage.getItem('sever_bonus');
+      const p = localStorage.getItem('sever_purchases');
+      const k = localStorage.getItem('sever_perk_codes');
+      const r = localStorage.getItem('sever_redeemed_perks');
+      if (b !== null && b !== '') state.bonus = Number(b) || 0;
+      if (p) state.purchases = JSON.parse(p) || [];
+      if (k) state.perkCodes = JSON.parse(k) || {};
+      if (r) state.redeemedPerks = JSON.parse(r) || [];
+    } catch(_){}
+  }
+
+  function savePersist(){
+    try{
+      localStorage.setItem('sever_bonus', String(state.bonus));
+      localStorage.setItem('sever_purchases', JSON.stringify(state.purchases || []));
+      localStorage.setItem('sever_perk_codes', JSON.stringify(state.perkCodes || {}));
+      localStorage.setItem('sever_redeemed_perks', JSON.stringify(state.redeemedPerks || []));
+    } catch(_){}
+  }
+
+  function updateBonusUI(){
+    const ids = ['#bonusBalance','#bonusBalanceMatch','#bonusBalanceMarket'];
+    ids.forEach(sel => {
+      const el = $(sel);
+      if (el) el.textContent = String(state.bonus);
+    });
+  }
+
+  function renderMarket(){
+    const list = $('#marketList');
+    if (!list) return;
+    list.innerHTML = '';
+    MARKET_ITEMS.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'card pad';
+      row.style.background = 'rgba(255,255,255,.04)';
+      row.innerHTML = `
+        <div class="row" style="justify-content:space-between; align-items:flex-start;">
+          <div style="min-width:0;">
+            <div style="font-weight:950; letter-spacing:.02em;">${escapeHtml(item.name)}</div>
+            <div class="muted small" style="margin-top:4px;">${escapeHtml(item.desc)}</div>
+          </div>
+          <div style="text-align:right; flex:0 0 auto;">
+            <div class="pill" style="margin-left:auto;"><span class="icoDiamond" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 3.2H7.6L4.3 8.1 12 20.8 19.7 8.1 16.4 3.2H12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.6 8.1H19.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.8 3.2 12 8.1 16.2 3.2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span> ${item.cost}</div>
+            <div class="space" style="height:8px;"></div>
+            <button class="btn primary" data-buy="${item.id}" style="padding:10px 12px;">Buy</button>
+          </div>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+
+    list.querySelectorAll('button[data-buy]').forEach(btn => {
+      btn.addEventListener('click', () => buyMarketItem(btn.dataset.buy));
+    });
+  }
+
+  function buyMarketItem(id){
+    const item = MARKET_ITEMS.find(x => x.id === id);
+    if (!item) return;
+
+    showModal({
+      title: 'Подтверждение покупки',
+      body: `Вы собираетесь купить <strong>${escapeHtml(item.name)}</strong> for <strong>${DIAMOND_HTML} ${item.cost}</strong> bonuses.<br><br>
+            ✅ Вы получите <strong>промокод</strong>.<br>
+            Введите его при покупке билета, чтобы получить покупку на ивенте.<br><br>
+            <span style="color:var(--muted)">Бонусы не возвращаются.</span>`,
+      primaryText: 'Buy',
+      secondaryText: 'Cancel',
+      onPrimary: (close) => {
+        if (state.bonus < item.cost){
+          toast('Недостаточно бонусов');
+          close();
+          return;
+        }
+
+        state.bonus -= item.cost;
+
+        const code = generatePerkCode();
+        state.perkCodes = state.perkCodes || {};
+        state.perkCodes[code] = {
+          code,
+          itemId: item.id,
+          itemName: item.name,
+          cost: item.cost,
+          issuedAt: Date.now(),
+          redeemedAt: null
+        };
+
+        state.purchases.push({ id:item.id, name:item.name, cost:item.cost, at: Date.now(), promo: code });
+        savePersist();
+        updateBonusUI();
+
+    // Bonus info
+    const bonusInfoBtn = $('#bonusInfoBtn');
+    if(bonusInfoBtn) bonusInfoBtn.addEventListener('click', openBonusInfo);
+        close();
+
+        showModal({
+          title: 'Ваш промокод',
+          body: `Готово! Вот ваш код:<br><br>
+                <div style="display:flex; gap:10px; align-items:center;">
+                  <input class="input" id="perkCodeField" value="${code}" readonly style="flex:1; text-transform:uppercase;" />
+                  <button class="btn btnSecondary" id="copyPerkBtn" type="button" style="white-space:nowrap;">Копировать</button>
+                </div>
+                <div class="space" style="height:10px"></div>
+                <div style="color:var(--muted); font-size:13px;">
+                  Use this code during ticket purchase. Бонусы не возвращаются.
+                </div>`,
+          primaryText: 'Got it',
+          secondaryText: 'Close',
+          onPrimary: (c) => c(),
+          onSecondary: (c) => c(),
+          onOpen: () => {
+            const btn = $('#copyPerkBtn');
+            if (!btn) return;
+            btn.onclick = async () => {
+              const ok = await copyText(code);
+              toast(ok ? 'Скопировано ✅' : 'Копировать failed');
+            };
+          }
+        });
+      }
+    });
+  }
+
+function toast(msg){
+    const t = $('#toast');
+    $('#toastText').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 1400);
+  }
+  
+  function generatePerkCode(){
+    const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    let s = '';
+    for (let i=0;i<6;i++) s += alphabet[Math.floor(Math.random()*alphabet.length)];
+    let code = `SEVER-${s}`;
+    while (state.perkCodes && state.perkCodes[code]) {
+      s = '';
+      for (let i=0;i<6;i++) s += alphabet[Math.floor(Math.random()*alphabet.length)];
+      code = `SEVER-${s}`;
+    }
+    return code;
+  }
+
+  async function copyText(text){
+    try{
+      if (navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    }catch(_){}
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    }catch(_){}
+    return false;
+  }
+
+function showModal({title, body, primaryText='OK', secondaryText='Close', onPrimary=null, onSecondary=null, hideSecondary=false, onOpen=null}){
+    $('#modalTitle').textContent = title;
+    $('#modalBody').innerHTML = body;
+
+    const overlay = $('#modalOverlay');
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden','false');
+
+    const primary = $('#modalPrimary');
+    const secondary = $('#modalSecondary');
+    primary.textContent = primaryText;
+    secondary.textContent = secondaryText;
+
+    secondary.style.display = hideSecondary ? 'none' : '';
+
+    const cleanup = () => {
+      primary.onclick = null;
+      secondary.onclick = null;
+      $('#modalClose').onclick = null;
+    };
+
+    const close = () => {
+      overlay.classList.remove('show');
+      overlay.setAttribute('aria-hidden','true');
+      cleanup();
+    };
+
+    primary.onclick = () => { if(onPrimary) onPrimary(close); else close(); };
+    secondary.onclick = () => { if(onSecondary) onSecondary(close); else close(); };
+    $('#modalClose').onclick = () => close();
+    overlay.onclick = (e) => { if(e.target === overlay) close(); };
+    if(onOpen) try{ onOpen(close); } catch(_){ }
+  }
+
+  function openBonusInfo(){
+    showModal({
+      title: 'Bonuses',
+      body: `
+        <p style="margin:0 0 10px 0;">Бонусы — это баллы внутри приложения, которые вы получаете за активность и покупки.</p>
+        <p style="margin:0 0 10px 0;">Их можно тратить в Маркете на напитки, бонусы и билеты.</p>
+        <p style="margin:0; opacity:.9;"><b>Note:</b> Покупки за бонусы окончательные и не подлежат возврату.</p>
+      `,
+      primaryText: 'Got it',
+      hideSecondary: true
+    });
+  }
+
+
+  function setOnlineStatus(){
+    // simple fun status if Telegram exists
+    const statusText = $('#statusText');
+    const dot = $('#statusDot');
+    if (tg) {
+      statusText.textContent = 'Telegram';
+      dot.style.background = 'var(--g2)';
+      dot.style.boxShadow = '0 0 10px rgba(0,212,255,.55)';
+    } else {
+      statusText.textContent = 'Online';
+    }
+  }
+
+  // --- Navigation ---
+  function setTab(tab){
+    state.activeTab = tab;
+    $$('.tab').forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true':'false');
+    });
+    $$('.screen').forEach(s => s.classList.remove('active'));
+    $('#screen-' + tab).classList.add('active');
+
+    updateBonusUI();
+
+    const sub = $('#subtitleLine');
+    sub.textContent = tab === 'tickets' ? 'Билеты и вход' :
+                      tab === 'match' ? 'Find your party crew' :
+                      tab === 'market' ? 'Тратить бонусы' :
+                      'О проекте';
+  }
+
+  // --- Tickets UI ---
+  function renderTickets(){
+    const grid = $('#ticketGrid');
+    grid.innerHTML = '';
+    TICKETS.forEach(t => {
+      const el = document.createElement('div');
+      el.className = 'ticketCard';
+      el.dataset.id = t.id;
+      el.innerHTML = `
+        <div class="ticketTop">
+          <div>
+            <div class="ticketName">${t.name}</div>
+            <div class="muted small">${t.id === 'standard' ? 'Best for first time' : t.id === 'vip' ? 'Comfort + perks' : 'Full access'}</div>
+          </div>
+          <div class="price">${moneyEUR(t.price)}</div>
+        </div>
+        <div class="perks">
+          ${t.perks.map(p => `<span class="tag">${p}</span>`).join('')}
+        </div>
+      `;
+      el.addEventListener('click', () => {
+        state.ticketId = t.id;
+        toast(`${t.name} selected`);
+        updateTicketsUI();
+      });
+      grid.appendChild(el);
+    });
+    updateTicketsUI();
+  }
+
+  function computeTotals(){
+    const ticket = TICKETS.find(t => t.id === state.ticketId);
+    const subtotal = ticket ? ticket.price * state.qty : 0;
+
+    const code = state.promo.trim().toUpperCase();
+    const promo = (PROMOS && PROMOS[code]) ? PROMOS[code] : null;
+
+    // Perk codes earned in Market (no discount; used to claim item)
+    const perk = (state.perkCodes && state.perkCodes[code] && !state.perkCodes[code].redeemedAt) ? state.perkCodes[code] : null;
+
+    let discount = 0;
+    let promoValid = false;
+    let promoKind = '';
+    let promoLabel = '';
+
+    if (promo && subtotal > 0){
+      promoValid = true;
+      promoKind = 'discount';
+      promoLabel = code;
+      discount = promo.type === 'percent' ? subtotal * (promo.value/100) : promo.value;
+      discount = Math.min(discount, subtotal);
+    } else if (perk && subtotal > 0){
+      promoValid = true;
+      promoKind = 'perk';
+      promoLabel = `${perk.itemName} (perk)`;
+      discount = 0;
+    }
+
+    const total = Math.max(0, subtotal - discount);
+    return { subtotal, discount, total, promoValid, promoCode: (promoValid ? code : ''), promoKind, promoLabel };
+  }
+
+  function updateTicketsUI(){
+    $$('.ticketCard').forEach(c => c.classList.toggle('selected', c.dataset.id === state.ticketId));
+    $('#qtyVal').textContent = String(state.qty);
+
+    const badge = $('#ticketSelectedBadge');
+    const ticket = TICKETS.find(t => t.id === state.ticketId);
+    badge.textContent = ticket ? `${ticket.name} selected` : 'No ticket selected';
+
+    const { subtotal, discount, total, promoValid } = computeTotals();
+    $('#subtotalText').textContent = moneyEUR(subtotal);
+    $('#discountText').textContent = '-' + moneyEUR(discount);
+    $('#totalText').textContent = moneyEUR(total);
+
+    // Promo input highlight
+    const promoEl = $('#promoInput');
+    if (promoEl.value.trim().length === 0){
+      promoEl.style.borderColor = 'rgba(255,255,255,.10)';
+      promoEl.style.boxShadow = 'none';
+    } else if (promoValid){
+      promoEl.style.borderColor = 'rgba(49,233,129,.35)';
+      promoEl.style.boxShadow = '0 0 0 3px rgba(49,233,129,.12)';
+    } else {
+      promoEl.style.borderColor = 'rgba(255,77,109,.35)';
+      promoEl.style.boxShadow = '0 0 0 3px rgba(255,77,109,.12)';
+    }
+  }
+
+  // --- Accordion ---
+  function initAccordion(){
+    $$('#faq .accItem .accHead').forEach(h => {
+      h.addEventListener('click', () => {
+        const item = h.closest('.accItem');
+        item.classList.toggle('open');
+      });
+    });
+  }
+
+  // --- Match: onboarding + deck ---
+  function setOnboardingStep(n){
+    $$('#onboarding .step').forEach((s, idx) => s.classList.toggle('active', idx === (n-1)));
+  }
+
+  function validateMeBasic(){
+    const name = $('#meName').value.trim();
+    const age = Number($('#meAge').value);
+    const city = $('#meCity').value.trim();
+    if (!name) return { ok:false, msg:'Please enter a name.' };
+    if (!Number.isFinite(age) || age < 18) return { ok:false, msg:'Age must be 18+.' };
+    if (!city) return { ok:false, msg:'Please enter a city.' };
+    return { ok:true, name, age, city };
+  }
+
+  function buildMe(){
+    const v = validateMeBasic();
+    if (!v.ok) return null;
+    const goal = $('#meGoal').value;
+    const bio = $('#meBio').value.trim() || 'Ready for the night.';
+    const avatar = $('#meAvatar').value;
+    return { name:v.name, age:v.age, city:v.city, goal, bio, avatar };
+  }
+
+  function applyFiltersToSeed(){
+    const f = state.filters;
+    return PROFILES_SEED
+      .filter(p => !state.blocks.has(p.id))
+      .filter(p => (f.goal === 'any' ? true : p.goal === f.goal))
+      .filter(p => (f.city.trim() ? p.city.toLowerCase().includes(f.city.trim().toLowerCase()) : true))
+      .filter(p => p.age >= f.minAge && p.age <= f.maxAge);
+  }
+
+  function resetDeck(){
+    state.deckIndex = 0;
+    state.deck = applyFiltersToSeed();
+    renderDeck();
+  }
+
+  function hashPid(id){
+    // stable small hash for tone assignment
+    let h = 0;
+    for (let i=0;i<String(id).length;i++) h = (h*31 + String(id).charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  function renderDeck(){
+    const deckEl = $('#deck');
+    deckEl.innerHTML = '';
+
+    if (state.deck.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'card pad';
+      empty.style.height = '440px';
+      empty.style.display = 'grid';
+      empty.style.placeItems = 'center';
+      empty.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:38px; margin-bottom:6px;">🫥</div>
+          <div style="font-weight:900; margin-bottom:4px;">No profiles found</div>
+          <div class="muted small">Try widening filters or changing city.</div>
+        </div>
+      `;
+      deckEl.appendChild(empty);
+      updateMatchBadge();
+      return;
+    }
+
+    // stack top = current index, next underneath
+    const idx = state.deckIndex;
+    const top = state.deck[idx];
+    const next = state.deck[idx+1];
+
+    const makeCard = (p, isTop) => {
+      const card = document.createElement('div');
+      const tones = ['tone-blue','tone-violet','tone-gray'];
+      const tone = tones[(hashPid(p.id) % tones.length)];
+      card.className = 'profileCard ' + tone + (isTop ? '' : ' hidden');
+      card.dataset.pid = p.id;
+      const goalLabel = p.goal === 'party' ? 'Party / hang out' : p.goal === 'together' ? 'Go together' : 'Meet people';
+      card.innerHTML = `
+        <div class="pfTop">
+          <div class="row" style="gap:12px;">
+            <div class="avatar">${p.avatar}</div>
+            <div>
+              <p class="pfName">${p.name}, ${p.age}</p>
+              <p class="pfMeta">${p.city} • ${goalLabel}</p>
+              <div class="space" style="height:6px;"></div>
+              <span class="pill"><strong>🎟</strong> Same event night</span>
+            </div>
+          </div>
+          <button class="btn icon danger" data-action="report" title="Report">!</button>
+        </div>
+
+        <p class="pfBio">${escapeHtml(p.bio)}</p>
+        <div class="pfTags">
+          ${p.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+        </div>
+
+        <div class="pfFooter">
+          <div class="row" style="justify-content:space-between;">
+            <span class="badge">Tap ❤️ to connect</span>
+            <button class="btn ghost" data-action="block" style="padding:10px 12px;">Block</button>
+          </div>
+        </div>
+      `;
+      // card actions
+      card.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        e.stopPropagation();
+        const action = btn.dataset.action;
+        if (action === 'report') reportProfile(p.id);
+        if (action === 'block') blockProfile(p.id);
+      });
+      return card;
+    };
+
+    // Add next first (under), then top
+    if (next){
+      const c2 = makeCard(next, false);
+      c2.classList.remove('hidden');
+      c2.style.opacity = '0.65';
+      c2.style.transform = 'translateY(8px) scale(.98)';
+      deckEl.appendChild(c2);
+    }
+    const c1 = makeCard(top, true);
+    deckEl.appendChild(c1);
+
+    updateMatchBadge();
+  }
+
+  function currentProfile(){
+    return state.deck[state.deckIndex] || null;
+  }
+
+  function advanceDeck(){
+    state.deckIndex++;
+    if (state.deckIndex >= state.deck.length){
+      // show end state
+      state.deckIndex = state.deck.length; // keep
+      $('#deck').innerHTML = `
+        <div class="card pad" style="height:440px; display:grid; place-items:center;">
+          <div style="text-align:center;">
+            <div style="font-size:38px; margin-bottom:6px;">🪐</div>
+            <div style="font-weight:900; margin-bottom:4px;">That’s all for now</div>
+            <div class="muted small">Change filters or come back later.</div>
+            <div class="space"></div>
+            <button class="btn primary" id="restartDeck">Restart</button>
+          </div>
+        </div>
+      `;
+      const restart = $('#restartDeck');
+      if (restart) restart.addEventListener('click', () => { resetDeck(); toast('Deck restarted'); });
+      updateMatchBadge();
+      return;
+    }
+    renderDeck();
+  }
+
+  function likeProfile(){
+    const p = currentProfile();
+    if (!p) return toast('No profile');
+    state.likes.add(p.id);
+    toast(`Liked ${p.name}`);
+    // Match logic
+    const isMatch = !!p.willMatch;
+    if (isMatch){
+      showModal({
+        title: "It’s a match!",
+        body: `<div style="font-weight:900; color: var(--text); margin-bottom:6px;">You matched with ${escapeHtml(p.name)}.</div>
+               <div>Open a demo chat and plan the meet-up spot (entrance / bar / cloakroom).</div>`,
+        primaryText: 'Open chat',
+        secondaryText: 'Keep matching',
+        onPrimary: (close) => { close(); openChatWith(p); },
+        onSecondary: (close) => { close(); advanceDeck(); }
+      });
+    } else {
+      advanceDeck();
+    }
+    updateMatchBadge();
+  }
+
+  function dislikeProfile(){
+    const p = currentProfile();
+    if (!p) return toast('No profile');
+    toast(`Skipped ${p.name}`);
+    advanceDeck();
+  }
+
+  function starProfile(){
+    const p = currentProfile();
+    if (!p) return toast('No profile');
+    state.stars.add(p.id);
+    toast(`Starred ${p.name}`);
+    advanceDeck();
+    updateMatchBadge();
+  }
+
+  function reportProfile(pid){
+    const p = PROFILES_SEED.find(x => x.id === pid);
+    showModal({
+      title: 'Report user',
+      body: `Report <strong>${escapeHtml(p?.name || 'this user')}</strong> for: <br><br>
+            <div class="col">
+              <button class="btn danger" id="r1">Harassment / creepy</button>
+              <button class="btn danger" id="r2">Spam / scam</button>
+              <button class="btn danger" id="r3">Other</button>
+            </div>`,
+      primaryText: 'Cancel',
+      hideSecondary: true,
+      onPrimary: (close) => close()
+    });
+
+    // attach listeners after modal shown
+    setTimeout(() => {
+      const reasons = [
+        ['#r1','Harassment / creepy'],
+        ['#r2','Spam / scam'],
+        ['#r3','Other'],
+      ];
+      reasons.forEach(([id, reason]) => {
+        const btn = $(id);
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          state.reports.push({ pid, reason, at: Date.now() });
+          toast('Reported');
+          $('#modalClose').click();
+        });
+      });
+    }, 0);
+  }
+
+  function blockProfile(pid){
+    const p = PROFILES_SEED.find(x => x.id === pid);
+    showModal({
+      title: 'Block user',
+      body: `Block <strong>${escapeHtml(p?.name || 'this user')}</strong>? They won’t appear again.`,
+      primaryText: 'Block',
+      secondaryText: 'Cancel',
+      onPrimary: (close) => {
+        state.blocks.add(pid);
+        toast('Blocked');
+        close();
+        resetDeck();
+      }
+    });
+  }
+
+  function updateMatchBadge(){
+    const badge = $('#matchStatusBadge');
+    if (!state.me){
+      badge.textContent = 'Not set up';
+      return;
+    }
+    const remaining = Math.max(0, state.deck.length - Math.min(state.deckIndex, state.deck.length));
+    badge.textContent = `Ready • ${remaining} left`;
+  }
+
+  function openChatWith(profile){
+    state.activeChat = profile.id;
+    state.chatMessages = [
+      { who:'them', text: `Hey! I’m ${profile.name}. Where do you want to meet?` },
+      { who:'me', text: `Let’s meet near the entrance at 23:15.` },
+    ];
+    $('#onboarding').style.display = 'none';
+    $('#matchingArea').style.display = 'none';
+    $('#chatArea').style.display = 'block';
+    $('#chatWithLine').textContent = `Chat with ${profile.name} (demo)`;
+    renderChat();
+  }
+
+  function renderChat(){
+    const box = $('#chatBox');
+    box.innerHTML = '';
+    state.chatMessages.forEach(m => {
+      const b = document.createElement('div');
+      b.className = 'bubble' + (m.who === 'me' ? ' me' : '');
+      b.textContent = m.text;
+      box.appendChild(b);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  // --- Wire up events ---
+  function init(){
+
+    // Persist
+    loadPersist();
+    updateBonusUI();
+
+    // Status
+    setOnlineStatus();
+
+    // Tabs
+    $$('.tab').forEach(t => t.addEventListener('click', () => setTab(t.dataset.tab)));
+
+    // Market
+    renderMarket();
+    const how = $('#marketHowItWorks');
+    if (how) how.addEventListener('click', () => {
+      showModal({
+        title: 'Bonuses',
+        body: 'Bonuses are earned when you buy tickets (demo) and spent here on perks (also demo).',
+        primaryText: 'Got it',
+        hideSecondary: true
+      });
+    });
+
+    // Tickets
+    renderTickets();
+    initAccordion();
+
+    $('#btnScrollBuy').addEventListener('click', () => {
+      $('#buySection').scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+
+    $('#qtyMinus').addEventListener('click', () => {
+      state.qty = Math.max(1, state.qty - 1);
+      updateTicketsUI();
+    });
+    $('#qtyPlus').addEventListener('click', () => {
+      state.qty = Math.min(10, state.qty + 1);
+      updateTicketsUI();
+    });
+    $('#promoInput').addEventListener('input', (e) => {
+      state.promo = e.target.value;
+      updateTicketsUI();
+    });
+
+    $('#btnPay').addEventListener('click', () => {
+      const ticket = TICKETS.find(t => t.id === state.ticketId);
+      if (!ticket){
+        toast('Select a ticket first');
+        return;
+      }
+      const { total, promoValid, promoKind, promoLabel } = computeTotals();
+      const code = state.promo.trim().toUpperCase();
+      showModal({
+        title: 'Payment (demo)',
+        body: `You’re buying <strong>${ticket.name}</strong> × <strong>${state.qty}</strong>.<br>
+              Promo: <strong>${promoValid ? (promoKind==='perk' ? promoLabel : code) : '—'}</strong><br><br>
+              Total: <strong style="color:var(--text)">${moneyEUR(total)}</strong><br><br>
+              This is a demo flow. In production, connect a payment provider.`,
+        primaryText: 'Confirm (demo)',
+        secondaryText: 'Cancel',
+        onPrimary: (close) => {
+          close();
+          toast('Payment simulated ✅');
+          // Redeem perk promo code (Market)
+          if (promoKind === 'perk'){
+            const perk = (state.perkCodes && state.perkCodes[code] && !state.perkCodes[code].redeemedAt) ? state.perkCodes[code] : null;
+            if (perk){
+              perk.redeemedAt = Date.now();
+              state.perkCodes[code] = perk;
+              state.redeemedPerks = state.redeemedPerks || [];
+              state.redeemedPerks.push(perk);
+              savePersist();
+              toast(`Perk redeemed: ${perk.itemName} ✅`);
+            }
+          }
+
+          // Earn bonuses (demo)
+          const earned = Math.max(5, Math.round(total));
+          state.bonus += earned;
+          savePersist();
+          updateBonusUI();
+          toast(`+${earned} bonuses`);
+          // Optional: Telegram invoice could be integrated here in real version
+        }
+      });
+    });
+
+    // About shortcuts
+    $('#goTicketsFromAbout').addEventListener('click', () => setTab('tickets'));
+    $('#goMatchFromAbout').addEventListener('click', () => setTab('match'));
+    $('#openIG').addEventListener('click', () => toast('Replace with your Instagram link'));
+    $('#openTG').addEventListener('click', () => toast('Replace with your Telegram link'));
+
+    // Match onboarding
+    $('#toStep2').addEventListener('click', () => {
+      const v = validateMeBasic();
+      if (!v.ok){ toast(v.msg); return; }
+      setOnboardingStep(2);
+    });
+    $('#back1').addEventListener('click', () => setOnboardingStep(1));
+    $('#toStep3').addEventListener('click', () => setOnboardingStep(3));
+    $('#back2').addEventListener('click', () => setOnboardingStep(2));
+
+    $('#finishOnboarding').addEventListener('click', () => {
+      const me = buildMe();
+      if (!me){ toast('Please fill the form'); return; }
+      state.me = me;
+      $('#matchStatusBadge').textContent = 'Ready';
+      $('#onboarding').style.display = 'none';
+      $('#matchingArea').style.display = 'block';
+      $('#chatArea').style.display = 'none';
+      // Seed filters default from me
+      $('#fCity').value = '';
+      $('#fGoal').value = 'any';
+      $('#fMinAge').value = 18;
+      $('#fMaxAge').value = 35;
+      updateMatchBadge();
+      resetDeck();
+      toast('Profile created');
+    });
+
+    $('#editProfile').addEventListener('click', () => {
+      // restore onboarding view with existing values
+      if (state.me){
+        $('#meName').value = state.me.name;
+        $('#meAge').value = state.me.age;
+        $('#meCity').value = state.me.city;
+        $('#meGoal').value = state.me.goal;
+        $('#meBio').value = state.me.bio;
+        $('#meAvatar').value = state.me.avatar;
+      }
+      $('#matchingArea').style.display = 'none';
+      $('#chatArea').style.display = 'none';
+      $('#onboarding').style.display = 'block';
+      setOnboardingStep(1);
+      toast('Edit profile');
+    });
+
+    // Filters
+    $('#applyFilters').addEventListener('click', () => {
+      state.filters.city = $('#fCity').value.trim();
+      state.filters.goal = $('#fGoal').value;
+      state.filters.minAge = Number($('#fMinAge').value) || 18;
+      state.filters.maxAge = Number($('#fMaxAge').value) || 99;
+      if (state.filters.minAge < 18) state.filters.minAge = 18;
+      if (state.filters.maxAge < state.filters.minAge) state.filters.maxAge = state.filters.minAge;
+      toast('Filters applied');
+      resetDeck();
+    });
+    $('#resetFilters').addEventListener('click', () => {
+      $('#fCity').value = '';
+      $('#fGoal').value = 'any';
+      $('#fMinAge').value = 18;
+      $('#fMaxAge').value = 35;
+      state.filters = { city:'', goal:'any', minAge:18, maxAge:35 };
+      toast('Filters reset');
+      resetDeck();
+    });
+
+    // Match actions
+    $('#btnLike').addEventListener('click', likeProfile);
+    $('#btnDislike').addEventListener('click', dislikeProfile);
+    $('#btnStar').addEventListener('click', starProfile);
+
+    // Chat
+    $('#sendMsg').addEventListener('click', () => {
+      const text = $('#chatInput').value.trim();
+      if (!text) return;
+      state.chatMessages.push({ who:'me', text });
+      $('#chatInput').value = '';
+      // simple auto reply
+      const partner = PROFILES_SEED.find(p => p.id === state.activeChat);
+      setTimeout(() => {
+        state.chatMessages.push({ who:'them', text: partner ? `Nice. See you there 👾` : 'Got it!' });
+        renderChat();
+      }, 350);
+      renderChat();
+    });
+    $('#chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') $('#sendMsg').click();
+    });
+    $('#chatClose').addEventListener('click', () => {
+      $('#chatArea').style.display = 'none';
+      $('#matchingArea').style.display = 'block';
+      toast('Back to matching');
+    });
+    $('#chatReport').addEventListener('click', () => {
+      if (!state.activeChat) return;
+      reportProfile(state.activeChat);
+    });
+
+    // Preloader hide
+    setTimeout(() => $('#preloader').classList.add('hide'), 650);
+
+    // default values
+    $('#eventCity2').textContent = $('#eventCity').textContent;
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
